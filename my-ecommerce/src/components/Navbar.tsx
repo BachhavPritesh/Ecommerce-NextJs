@@ -9,13 +9,16 @@ export default function Navbar() {
 
       <ul className="flex gap-6">
         <li>
-          <Link href="/">Home</Link>
+          <Link href="/home">Home</Link>
         </li>
         <li>
           <Link href="/products">Products</Link>
         </li>
         <li>
           <Link href="/cart">Cart</Link>
+        </li>
+        <li>
+          <Link href="/profile" >Profile</Link>
         </li>
       </ul>
     </nav>

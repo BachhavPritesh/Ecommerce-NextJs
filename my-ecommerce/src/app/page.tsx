@@ -1,14 +1,6 @@
-import Categories from "@/components/Categories";
-import FeaturedProducts from "@/components/FeaturedProducts";
-import HeroPage from "@/components/Hero";
 
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return (
-    <>
-    <HeroPage />
-    <Categories />
-    <FeaturedProducts />
-    </>
-  );
+  redirect("/login");
 }

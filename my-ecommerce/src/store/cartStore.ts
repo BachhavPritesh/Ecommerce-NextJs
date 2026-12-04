@@ -19,6 +19,8 @@ type CartStore = {
 
   increaseQuantity:(id:number)=>void;
   decreaseQuantity:(id:number)=>void;
+
+  removeFromCart:(id:number)=>void;
 };
 
 export const useCartStore = create<CartStore>((set) => ({
@@ -57,5 +59,9 @@ decreaseQuantity: (id) =>
           : item
       )
       .filter((item) => item.quantity > 0),
+  })),
+
+  removeFromCart:(id)=>set((state)=>({
+    cart: state.cart.filter((item)=>(item.id!==id))
   })),
 }));
