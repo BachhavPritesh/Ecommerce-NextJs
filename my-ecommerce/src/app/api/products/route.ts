@@ -10,7 +10,9 @@ export async function GET(request: Request) {
     const category = searchParams.get("category");
     const search = searchParams.get("search");
 
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = {
+      isActive: { $ne: false },
+    };
 
     if (category && category !== "All") {
       filter.category = new RegExp(

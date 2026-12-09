@@ -3,6 +3,11 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
+import type { UserRole } from "@/types/next-auth";
+
+function normalizeRole(role?: string): UserRole {
+  return String(role || "USER").toUpperCase() === "ADMIN" ? "ADMIN" : "USER";
+}
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
@@ -52,6 +57,7 @@ export const authOptions: NextAuthOptions = {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
+          role: normalizeRole(user.role),
         };
       },
     }),
@@ -65,12 +71,14 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.role = normalizeRole(user.role);
       }
       return token;
     },
     async session({ session, token }) {
-      if (session.user && token.id) {
-        (session.user as { id?: string }).id = String(token.id);
+      if (session.user) {
+        session.user.id = token.id ?? "";
+        session.user.role = normalizeRole(token.role);
       }
       return session;
     },

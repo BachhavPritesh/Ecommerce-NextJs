@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loginSchema } from "@/lib/validations/auth";
@@ -37,7 +37,10 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/home");
+    const session = await getSession();
+    const targetRoute = session?.user?.role === "ADMIN" ? "/admin" : "/home";
+
+    router.push(targetRoute);
     router.refresh();
   };
 

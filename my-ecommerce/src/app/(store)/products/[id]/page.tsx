@@ -33,7 +33,7 @@ export default async function ProductDetailsPage({
     id: numericId,
   }).lean();
 
-  if (!product) {
+  if (!product || product.isActive === false) {
     notFound();
   }
 

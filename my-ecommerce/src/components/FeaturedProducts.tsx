@@ -35,7 +35,7 @@ import Product from "@/models/Product";
 const FeaturedProducts = async () => {
   await connectDB();
 
-  const products = await Product.find().limit(4).lean();
+  const products = await Product.find({ isActive: { $ne: false } }).limit(4).lean();
 
   return (
     <section className="p-6">

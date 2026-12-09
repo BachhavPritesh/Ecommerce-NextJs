@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/auth";
 import connectDB from "@/lib/db";
@@ -6,6 +7,11 @@ import Cart from "@/models/Cart";
 import Product from "@/models/Product";
 import Order from "@/models/Order";
 import { checkoutSchema } from "@/lib/validations/checkout";
+
+function generateOrderNumber() {
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  return `ORD-${Date.now()}-${randomSuffix}`;
+}
 
 export async function GET() {
   try {
@@ -99,7 +105,7 @@ export async function POST(request: Request) {
     for (const item of cartItems) {
       const product = products.find((p) => p.id === item.productId);
 
-      if (!product) {
+      if (!product || product.isActive === false) {
         return NextResponse.json(
           { message: "Some products in your cart are no longer available" },
           { status: 400 }
@@ -109,6 +115,15 @@ export async function POST(request: Request) {
       if (!Number.isInteger(item.quantity) || item.quantity < 1) {
         return NextResponse.json(
           { message: "Invalid item quantity in cart" },
+          { status: 400 }
+        );
+      }
+
+      if (typeof product.stock === "number" && product.stock < item.quantity) {
+        return NextResponse.json(
+          {
+            message: `Insufficient stock for ${product.name}. Only ${product.stock} left.`,
+          },
           { status: 400 }
         );
       }
@@ -127,16 +142,52 @@ export async function POST(request: Request) {
       0
     );
 
-    const order = await Order.create({
-      userId,
+    const shippingAddress = {
       customerName: validation.data.customerName,
       email: validation.data.email.toLowerCase(),
       phone: validation.data.phone,
       address: validation.data.address,
+    };
+
+    const userObjectId =
+      session.user.id && mongoose.Types.ObjectId.isValid(session.user.id)
+        ? new mongoose.Types.ObjectId(session.user.id)
+        : undefined;
+
+    const order = await Order.create({
+      orderNumber: generateOrderNumber(),
+      user: userObjectId,
+      userId,
+      customerName: shippingAddress.customerName,
+      email: shippingAddress.email,
+      phone: shippingAddress.phone,
+      address: shippingAddress.address,
+      shippingAddress,
       items: orderItems,
+      subtotal: totalPrice,
+      shippingFee: 0,
       totalPrice,
-      status: "Pending",
+      total: totalPrice,
+      paymentMethod: "COD",
+      status: "PENDING",
+      statusHistory: [
+        {
+          status: "PENDING",
+          reason: "Order placed",
+          updatedBy: userId,
+          updatedAt: new Date(),
+        },
+      ],
     });
+
+    await Promise.all(
+      orderItems.map((item) =>
+        Product.updateOne(
+          { id: item.productId, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } }
+        )
+      )
+    );
 
     await Cart.deleteMany({ userId });
 
@@ -144,6 +195,7 @@ export async function POST(request: Request) {
       {
         message: "Order placed successfully",
         orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
         totalPrice,
       },
       { status: 201 }

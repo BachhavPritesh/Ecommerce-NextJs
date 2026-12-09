@@ -28,6 +28,7 @@ const CategoriesPage = async ({ params }: CategoryPageProps) => {
   await connectDB();
 
   const categoryProducts = await Product.find({
+    isActive: { $ne: false },
     category: new RegExp(`^${categoryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
   }).lean();
 

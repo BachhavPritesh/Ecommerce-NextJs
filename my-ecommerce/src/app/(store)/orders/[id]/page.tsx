@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/auth";
 import connectDB from "@/lib/db";
 import Order from "@/models/Order";
+import RequestReturnButton from "@/components/RequestReturnButton";
 
 type OrderDetailsProps = {
   params: Promise<{
@@ -139,6 +140,10 @@ export default async function OrderDetailsPage({ params }: OrderDetailsProps) {
           <span>₹{order.totalPrice}</span>
         </div>
       </div>
+
+      {order.status.toUpperCase() === "DELIVERED" && (
+        <RequestReturnButton orderId={order._id.toString()} />
+      )}
     </main>
   );
 }

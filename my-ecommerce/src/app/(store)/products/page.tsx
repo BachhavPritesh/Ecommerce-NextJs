@@ -25,7 +25,9 @@ export default async function ProductsScreen({
 
   await connectDB();
 
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = {
+    isActive: { $ne: false },
+  };
 
   if (category && category !== "All") {
     filter.category = new RegExp(`^${category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
