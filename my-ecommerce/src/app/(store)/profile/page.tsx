@@ -1,29 +1,27 @@
 
-export default function ProfilePage() {
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/auth";
+import LogoutButton from "@/components/LogoutButton";
+
+export default async function ProfilePage() {
+  const session = await getServerSession(authOptions);
+
   return (
-    <main className="mx-auto max-w-lg p-6">
-      <div className="rounded-lg border p-6">
-        <h1 className="mb-6 text-2xl font-bold">
-          My Profile
-        </h1>
+    <main className="p-8">
+      <h1 className="mb-6 text-2xl font-bold">
+        My Profile
+      </h1>
 
-        <div className="space-y-4">
-          <div>
-            <p className="text-sm text-gray-500">Full Name</p>
-            <p className="font-semibold">Pritesh</p>
-          </div>
+      <div className="space-y-3 rounded-lg border p-6">
+        <p>
+          <strong>Name:</strong> {session?.user?.name}
+        </p>
 
-          <div>
-            <p className="text-sm text-gray-500">Email Address</p>
-            <p className="font-semibold">Pritesh@gmail.com</p>
-          </div>
+        <p>
+          <strong>Email:</strong> {session?.user?.email}
+        </p>
 
-          <button
-            className="w-full rounded bg-red-600 p-3 text-white"
-          >
-            Logout
-          </button>
-        </div>
+        <LogoutButton />
       </div>
     </main>
   );

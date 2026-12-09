@@ -1,10 +1,20 @@
-import Navbar from "@/components/Navbar";
 
-export default function StoreLayout({
+import Navbar from "@/components/Navbar";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/auth";
+import { redirect } from "next/navigation";
+
+export default async function StoreLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const session = await getServerSession(authOptions);
+
+  if (!session) {
+    redirect("/login");
+  }
+
   return (
     <>
       <Navbar />

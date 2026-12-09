@@ -1,36 +1,88 @@
-import { products } from "@/data/products";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import connectDB from "@/lib/db";
+import Product from "@/models/Product";
+import AddToCartButton from "@/components/AddToCartButton";
 
 type ProductDetailProps = {
-    params:Promise<{
-        id:string
-    }>
-}
+  params: Promise<{
+    id: string;
+  }>;
+};
 
-export default async function ProductDetailsPage({params}:ProductDetailProps){
+const categorySlugMap: Record<string, string> = {
+  Electronics: "electronics",
+  Fashion: "fashion",
+  "Home & Kitchen": "home-kitchen",
+  Accessories: "accessories",
+};
 
-const {id} = await params;
+export default async function ProductDetailsPage({
+  params,
+}: ProductDetailProps) {
+  const { id } = await params;
+  const numericId = Number(id);
 
-const product = products.find((item)=>(item.id===Number(id)));
-
-if(!product){
+  if (Number.isNaN(numericId)) {
     notFound();
-}
+  }
 
-return(
-    <>
-    <div className="p-6">
-         
-         <img src={product.image} alt={product.name} className="h-64 w-64 object-cover" />
+  await connectDB();
 
-         <h1 className="mt-4 text-3xl font-bold" >{product.name}</h1>
+  const product = await Product.findOne({
+    id: numericId,
+  }).lean();
 
-         <p className="mt-3" >{product.description}</p>
+  if (!product) {
+    notFound();
+  }
 
-         <p className="mt-3 text-xl font-bold" >₹{product.price}</p>
+  const categorySlug =
+    categorySlugMap[product.category] ??
+    product.category.toLowerCase().replaceAll(" ", "-");
 
+  return (
+    <div className="mx-auto max-w-4xl p-6">
+      <Link
+        href="/products"
+        className="mb-6 inline-block text-sm text-gray-600 hover:underline"
+      >
+        ← Back to Products
+      </Link>
+
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="h-80 w-full rounded-lg border object-cover"
+        />
+
+        <div>
+          <Link
+            href={`/categories/${categorySlug}`}
+            className="inline-block rounded bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+          >
+            {product.category}
+          </Link>
+
+          <h1 className="mt-3 text-3xl font-bold">{product.name}</h1>
+
+          <p className="mt-4 text-gray-600">{product.description}</p>
+
+          <p className="mt-6 text-2xl font-bold">₹{product.price}</p>
+
+          <AddToCartButton
+            product={{
+              id: product.id,
+              name: product.name,
+              price: product.price,
+              description: product.description,
+              image: product.image,
+              category: product.category,
+            }}
+          />
+        </div>
+      </div>
     </div>
-    </>
-)
+  );
 }
-

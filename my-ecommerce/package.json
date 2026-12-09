@@ -10,7 +10,11 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "mongoose": "^9.13.2",
     "next": "16.4.6",
+    "next-auth": "^4.24.15",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
